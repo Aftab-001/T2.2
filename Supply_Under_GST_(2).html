@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supply_u_GST2 - Exam</title>
+<style>
+body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f4f6f9; color:#222; }
+header {
+  background:#1976d2; color:#fff; padding:15px 30px; display:flex; justify-content:center; align-items:center;
+  position:relative; box-shadow:0 0 15px #1976d2aa;
+}
+#designer { position:absolute; left:30px; font-size:16px; font-weight:500; }
+header h1 { font-size:22px; margin:0; text-align:center; }
+#timer { position:absolute; right:30px; font-size:18px; font-weight:bold; }
+
+.container { max-width:900px; margin:30px auto; background:#fff; border-radius:12px; padding:25px; box-shadow:0 0 25px #1976d2aa; }
+.progress { height:10px; background:#eee; border-radius:5px; overflow:hidden; margin-bottom:20px; }
+.progress-bar { height:10px; background:#1976d2; width:0%; box-shadow:0 0 10px #1976d2; transition:width 0.3s ease; }
+.question-number { font-size:14px; color:#555; margin-bottom:8px; }
+.question { font-size:20px; font-weight:500; margin-bottom:18px; color:#111; }
+.options label { display:block; padding:12px; margin:10px 0; border:2px solid #1976d2; border-radius:6px; cursor:pointer; transition:all 0.2s ease; background:#f9f9f9; color:#222; }
+.options input { margin-right:10px; }
+.options label:hover { box-shadow:0 0 10px #1976d2; border-color:#1976d2; }
+.buttons { display:flex; justify-content:space-between; margin-top:25px; gap:10px; }
+button { padding:12px 25px; border:none; border-radius:6px; font-size:16px; cursor:pointer; color:#fff; transition:0.3s; }
+.btn-prev { background:#ff4081; box-shadow:0 0 15px #ff4081; }
+.btn-next { background:#1976d2; box-shadow:0 0 15px #1976d2; }
+.btn-reexam { background:#f57c00; box-shadow:0 0 15px #f57c00; }
+.btn-submit { background:#4CAF50; box-shadow:0 0 15px #4CAF50; width:100%; margin-top:20px; }
+button:hover { transform:scale(1.05); }
+.result { display:none; margin-top:25px; padding:20px; background:#e8f5e9; border:2px solid #4CAF50; border-radius:8px; text-align:center; font-size:20px; font-weight:bold; color:#2e7d32; box-shadow:0 0 20px #4CAF50aa; }
+.correct { background:#c8e6c9 !important; border-color:#2e7d32 !important; box-shadow:0 0 10px #2e7d32; }
+.wrong { background:#ffcdd2 !important; border-color:#c62828 !important; box-shadow:0 0 10px #c62828; }
+
+/* ----- Mobile Responsive Styling ----- */
+@media (max-width: 768px) {
+  header h1 { font-size: 18px; }
+  #designer { font-size: 14px; left: 15px; }
+  #timer { font-size: 16px; right: 15px; }
+
+  .container { margin:15px; padding:15px; }
+  .question { font-size:18px; }
+  .options label { font-size:15px; padding:10px; }
+  button { font-size:15px; padding:10px 18px; }
+  .btn-submit { font-size:16px; }
+  .result { font-size:18px; padding:15px; }
+}
+
+@media (max-width: 480px) {
+  header h1 { font-size: 16px; text-align:center; }
+  #designer { font-size: 12px; }
+  #timer { font-size: 14px; }
+
+  .container { margin:10px; padding:12px; }
+  .question { font-size:16px; }
+  .options label { font-size:14px; padding:8px; }
+  button { font-size:14px; padding:8px 15px; }
+  .btn-submit { font-size:15px; }
+  .result { font-size:16px; }
+}
+
+/* ----- Mobile Header Responsive Fix ----- */
+@media (max-width: 768px) {
+  header {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center;
+    height: auto;
+    padding: 10px;
+  }
+  #designer, #timer {
+    position: static !important;
+    margin: 8px 0;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 5px 0;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div id="designer">Developed by Aftab</div>
+  <h1>Welcome,CA Surbhi :2️⃣.2 Supply Under GST </h1>
+  <div id="timer">Time: 0:00</div>
+</header>
+
+<div class="container">
+  <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+  <div id="quizContent"></div>
+  <div class="buttons">
+    <button class="btn-prev" id="prevBtn" onclick="prevQuestion()">Previous</button>
+    <button class="btn-reexam" id="reexamBtn" onclick="reExam()">Re-Exam</button>
+    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next</button>
+  </div>
+  <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+// --- Questions array aapka same rahega ---
+const questions = [
+  {
+    "q": "Which of the following is the taxable event under GST?",
+    "options": ["Manufacture of goods", "Supply of goods or services", "Receipt of payment", "Import of goods"],
+    "answer": "Supply of goods or services"
+  },
+  {
+    "q": "Which of the following does NOT constitute a 'supply' under GST?",
+    "options": ["Sale of land after completion of building (with completion certificate)", "Services by an employee to his employer in relation to employment", "Transfer of actionable claims (other than lottery, betting or gambling)", "All of the above"],
+    "answer": "All of the above"
+  },
+  {
+    "q": "Which of the following transactions is treated as a 'deemed supply' under GST (even without any consideration)?",
+    "options": ["Donation to a charitable trust", "Transfer of a business asset for the proprietor’s personal use", "Sale of goods to an unrelated dealer for cash", "Free advice given to a friend"],
+    "answer": "Transfer of a business asset for the proprietor’s personal use"
+  },
+  {
+    "q": "A company transfers goods from its factory in State X to its own warehouse in State Y without any sale. Under GST, this transfer is:",
+    "options": ["Not a supply", "A supply taxable under IGST", "Exempt supply", "Taxable only if sold"],
+    "answer": "A supply taxable under IGST"
+  },
+  {
+    "q": "Which of the following gifts is NOT a taxable supply under GST?",
+    "options": ["Gift worth ₹60,000 from an employer to an employee", "Gift worth ₹40,000 from an employer to an employee", "Machinery gifted by a supplier to a government department", "Free samples given by a manufacturer"],
+    "answer": "Gift worth ₹40,000 from an employer to an employee"
+  },
+  {
+    "q": "Under GST, the 'recipient' of a supply can include:",
+    "options": ["The person liable to pay for the supply", "The person to whom the goods are delivered", "An agent acting on behalf of the recipient", "All of the above"],
+    "answer": "All of the above"
+  },
+  {
+    "q": "Import of a legal service from abroad for consideration by an individual (non-business use) is:",
+    "options": ["Never considered supply", "Considered supply only if for business", "Always considered supply", "Considered supply only if from a related person"],
+    "answer": "Always considered supply"
+  },
+  {
+    "q": "Mrs. Pragati receives legal advice for personal matters from abroad without paying any fee. Under GST, is this a supply?",
+    "options": ["Yes, because it is a service being provided", "No, because it is not in the course of business and there is no payment", "Yes, if the lawyer is a relative", "No, because it’s personal use"],
+    "answer": "No, because it is not in the course of business and there is no payment"
+  },
+  {
+    "q": "Mr. Sonu buys a water cooler and donates it to a temple, asking the shopkeeper to inscribe 'Donated by Mr. Sonu' on it and delivering it directly to the temple. The inscription is just an expression of gratitude. Under GST, this transaction is:",
+    "options": ["A taxable supply by Mr. Sonu", "A taxable supply by the temple", "Not a supply under GST", "A composite supply"],
+    "answer": "Not a supply under GST"
+  },
+  {
+    "q": "'Happy Charitable Trust' provides free eye treatments to the needy and donates clothes/toys at no cost. It has not claimed any input tax credit on its purchases. These activities will be treated under GST as:",
+    "options": ["Taxable supplies", "Exempt supplies", "Neither supply of goods nor services", "Composite supplies"],
+    "answer": "Neither supply of goods nor services"
+  },
+  {
+    "q": "Under Schedule II of the CGST Act, which of the following is categorized as a 'supply of service'?",
+    "options": ["Transfer of ownership in goods at a future date", "Renting of immovable property", "Disposal of business assets", "Transfer of title in goods"],
+    "answer": "Renting of immovable property"
+  },
+  {
+    "q": "How are goods sold on a hire-purchase basis treated under GST?",
+    "options": ["Supply of services", "Supply of goods", "Mixed supply", "Exempt supply"],
+    "answer": "Supply of goods"
+  },
+  {
+    "q": "A branch of Wesco Ltd. in Ahmedabad (India) receives free management consultancy from its head office in Singapore. Under GST, this transaction is:",
+    "options": ["Not a supply", "Supply of goods", "Supply of service", "Exempt"],
+    "answer": "Supply of service"
+  },
+  {
+    "q": "Which scenario is treated as a supply under GST?",
+    "options": ["Transfer of business asset for personal use", "Gift from brother", "Sale of crops outside India", "Free water by government"],
+    "answer": "Transfer of business asset for personal use"
+  },
+  {
+    "q": "Identify the correct statement about 'recipient' under GST:",
+    "options": ["Only payer is recipient", "Only receiver is recipient", "Includes person to whom goods are made available", "Recipient does not include agents"],
+    "answer": "Includes person to whom goods are made available"
+  },
+  {
+    "q": "Which of the following is covered by Schedule III (i.e., not treated as a supply under GST)?",
+    "options": ["Service by employee to employer", "Sale of food", "Transfer of airline tickets", "Transportation of goods"],
+    "answer": "Service by employee to employer"
+  },
+  {
+    "q": "Under GST, which of the following transactions is expressly a supply of goods?",
+    "options": ["Renting car for 5 years", "Subscription to online platform", "Granting a franchise", "Transferring license to music"],
+    "answer": "Renting car for 5 years"
+  },
+  {
+    "q": "Which of the following describes a composite supply under GST?",
+    "options": ["Naturally bundled with principal supply", "Multiple supplies not bundled", "Different rates applied separately", "Incidental services taxed separately"],
+    "answer": "Naturally bundled with principal supply"
+  },
+  {
+    "q": "A hotel offers a 4-day/3-night package that includes room accommodation with breakfast and dinner. This package is:",
+    "options": ["Mixed supply", "Composite supply", "Outside GST", "Only room taxable"],
+    "answer": "Composite supply"
+  },
+  {
+    "q": "A toothpaste manufacturer sells toothpaste with a free toothbrush (delivered together) as a single deal. This is:",
+    "options": ["Composite supply", "Mixed supply", "Supply of service", "Exempt supply"],
+    "answer": "Mixed supply"
+  },
+  {
+    "q": "In a mixed supply, the GST rate applied is:",
+    "options": ["Principal rate", "Lowest rate", "Highest rate", "Average rate"],
+    "answer": "Highest rate"
+  },
+  {
+    "q": "Which scenario qualifies as a 'supply of service' under GST?",
+    "options": ["Future transfer of goods", "Renting shop", "Stock transfer", "Sale of machinery"],
+    "answer": "Renting shop"
+  },
+  {
+    "q": "Goods supplied on hire-purchase are treated as:",
+    "options": ["Supply of goods", "Supply of services", "Mixed supply", "Nil-rated"],
+    "answer": "Supply of goods"
+  },
+  {
+    "q": "Mr. A transfers 1,000 debentures (securities) to Mr. B for ₹24,000. Under GST, this transaction is:",
+    "options": ["Supply of goods", "Supply of services", "Outside GST", "18% IGST"],
+    "answer": "Outside GST"
+  },
+  {
+    "q": "Mr. Taju transfers a plot of land (immovable property) to Mr. Kabu. The sale consideration is ₹55 lakhs, payable in installments. GST:",
+    "options": ["5%", "Not applicable", "IGST", "Exempt"],
+    "answer": "Not applicable"
+  },
+  {
+    "q": "Which is NOT subject to GST?",
+    "options": ["Cash deposited", "Sale of shoes", "Import of services", "Works contract"],
+    "answer": "Cash deposited"
+  },
+  {
+    "q": "Mr. Dash (a share trader) sells derivative contracts (securities) worth ₹8,60,000. GST on this sale is:",
+    "options": ["18% (CGST+SGST)", "12% (IGST)", "Nil (outside GST)", "12% (IGST)"],
+    "answer": "Nil (outside GST)"
+  },
+  {
+    "q": "Housing loan example: Mr. Amir takes a home loan of ₹13,00,000 from FC Bank. He pays ₹13,000 as documentation charges upfront. The EMI includes interest on the loan. Under GST:",
+    "options": ["Loan disbursement is taxable at 18%", "Documentation fee is exempt, interest is taxable, interest taxable", "Documentation fee is taxable, interest is exempt", "Both are exempt"],
+    "answer": "Documentation fee is taxable, interest is exempt"
+  },
+  {
+    "q": "Which of the following is automatically excluded from the definition of supply (GST Act §7(2))?",
+    "options": ["Services by courts or tribunals", "Goods by dealer", "Contractor services", "Workshop services"],
+    "answer": "Services by courts or tribunals"
+  },
+  {
+    "q": "Which entity has the power to notify a transaction as a supply of goods or services?",
+    "options": ["Only the State Government, unilaterally", "Only the Central Government, unilaterally", "State or Central on GST Council", "Neither; only the Parliament can define supplies"],
+    "answer": "State or Central on GST Council"
+  },
+  {
+    "q": "Consider the following statements:\n(i) Composite supply is treated as the principal supply for tax purposes.\n(ii) Mixed supply is always taxed at the rate of the principal supply.\nWhich are correct?",
+    "options": ["(A) Only (i)", "(B) Only (ii)", "(C) Both (i) and (ii)", "Neither"],
+    "answer": "(A) Only (i)"
+  },
+  {
+    "q": "Mixed supply under GST is best described as:",
+    "options": ["Two or more supplies naturally bundled with one principal supply", "Two or more individual supplies for a single price, none being principal", "Supply of goods combined with a service for a single price", "A composite supply under IGST rules"],
+    "answer": "Two or more individual supplies for a single price, none being principal"
+  },
+  {
+    "q": "Which of the following examples illustrates a mixed supply?",
+    "options": ["Hotel room with complimentary breakfast (naturally bundled)", "A package of assorted canned foods and snacks sold at one price", "Sale of car with extended warranty (single contract)", "Renting a hall with sound system (single service)"],
+    "answer": "A package of assorted canned foods and snacks sold at one price"
+  },
+  {
+    "q": "Pragati Ltd., a builder permitted to build 5 floors, agrees (for ₹20 lakh) to build only 3 floors for its neighbor. This non-compete payment is:",
+    "options": ["Capital receipt(no GST)", "Supply of service(Schedule II, non-compete fee)", "Exempt supply (building)", "Composite supply"],
+    "answer": "Supply of service(Schedule II, non-compete fee)"
+  },
+  {
+    "q": "Mr. Aman Goel donates ₹10 lakh to a charitable temple (registered under income tax law). A nameplate 'Donated by Aman Goel' is placed as a token of gratitude. GST on this donation is:",
+    "options": ["18% on ₹10 lakh, charged to Mr. Goel", "18% on ₹10 lakh, charged to the temple", "Nil (no GST, considered a gift without quid pro quo)", "Composite supply (part donation, part supply)"],
+    "answer": "Nil (no GST, considered a gift without quid pro quo)"
+  },
+  {
+    "q": "Sale of an airplane ticket by an airline:",
+    "options": ["Is a composite supply (ticket + services)", "Mixed supply", "Taxed at the rate of principal (air travel)", "Non-taxable"],
+    "answer": "Taxed at the rate of principal (air travel)"
+  },
+  {
+    "q": "Free mobile recharge coupons bundled with a cell phone sale would be classified as:",
+    "options": ["Composite supply", "Mixed supply", "Exempt supply", "Taxed at 18% on the phone only"],
+    "answer": "Composite supply"
+  },
+  {
+    "q": "According to GST law, which of the following transactions is outside the scope of GST?",
+    "options": ["Sale of land", "Transfer of carbon credits", "Free education by school", "Export of services"],
+    "answer": "Sale of land"
+  },
+  {
+    "q": "A public hospital provides free medicines to patients. GST treatment?",
+    "options": ["Taxable supply of goods", "Not a supply (Government/charity service)", "Exempt supply at 0%", "Mixed supply with hostel charges"],
+    "answer": "Not a supply (Government/charity service)"
+  },
+  {
+    "q": "Which of the following is treated as a supply under GST even without any payment?",
+    "options": ["Legal service free to friends", "Transfer of business assets on which ITC was availed to a family member", "Sale to relative free", "Any transaction between distinct persons"],
+    "answer": "Any transaction between distinct persons"
+  },
+  {
+    "q": "Which of these is NOT considered a taxable 'supply' under GST?",
+    "options": ["Sale of petroleum products", "Electricity", "Lottery tickets", "Agricultural produce"],
+    "answer": "Sale of petroleum products"
+  },
+  {
+    "q": "Which one of the following services is not taxed under GST?",
+    "options": ["Funeral services", "Nursing home", "Legal consultancy", "Hotel lodging"],
+    "answer": "Funeral services"
+  },
+  {
+    "q": "Which of the following is NOT a supply of goods?",
+    "options": ["Transfer of business stock to a branch in another state", "Sale of old car by a dealer", "Gift of machinery", "Sale of building material by a retailer"],
+    "answer": "Gift of machinery"
+  },
+  {
+    "q": "Which of the following is a taxable supply of service under Schedule II?",
+    "options": ["Transfer of title in goods at a future date under hire-purchase", "Transfer of business asset without title (Schedule I)", "Renting of immovable property for business use", "Donation of library books"],
+    "answer": "Renting of immovable property for business use"
+  },
+  {
+    "q": "Under GST, which is treated as supply of service?",
+    "options": ["Renting a plot of land", "Sale of machinery", "Exchange of gold", "Transfer of movable assets"],
+    "answer": "Renting a plot of land"
+  },
+  {
+    "q": "Which of the following is a 'supply of goods' under GST?",
+    "options": ["Future transfer of goods", "Lease of vehicle", "Software licensing", "Transmission of electricity"],
+    "answer": "Future transfer of goods"
+  },
+  {
+    "q": "Which of the following is outside the scope of GST?",
+    "options": ["Services by MPs in their legislative role", "Sale of books", "Restaurant services", "Construction services"],
+    "answer": "Services by MPs"
+  },
+  {
+    "q": "Which of the following is treated as a supply of service under GST (Schedule II or elsewhere)?",
+    "options": ["Right to use trademark", "Online subscription", "Goods transfer to distinct person", "Hire-purchase"],
+    "answer": "Online subscription"
+  },
+  {
+    "q": "Under GST law, a bank providing a loan is:",
+    "options": ["A supply of goods (money treated as goods)", "Supply of service", "Outside GST scope (money is not goods or services)", "Composite supply"],
+    "answer": "Outside GST scope (money is not goods or services)"
+  },
+  {
+    "q": "R-TEC Consultancy, Bangalore, agrees not to provide similar services to anyone else for 8 years for a one-time fee of ₹66 lakh. GST on this fee is:",
+    "options": ["Exempt (non-compete)", "Taxable as supply of service (non-compete fee)", "Taxable at 5% (Nil-rated)", "Nil (non-compete not covered by GST)"],
+    "answer": "Taxable as supply of service (non-compete fee)"
+  }
+
+
+];
+
+let currentQuestion = 0;
+let timer = 0;
+let timerInterval = null;
+let userAnswers = Array(questions.length).fill(null);
+let isSubmitted = false;
+
+const quizContent = document.getElementById("quizContent");
+const progressBar = document.getElementById("progressBar");
+const resultDiv = document.getElementById("result");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+    const item = questions[currentQuestion];
+    quizContent.innerHTML=`
+    <div class="question-number">${currentQuestion+1} of ${questions.length}</div>
+    <div class="question">${item.q}</div>
+    <div class="options">
+    ${item.options.map(opt=>`
+    <label>
+    <input type="radio" name="q${currentQuestion}" value="${opt}" ${userAnswers[currentQuestion]===opt?"checked":""} ${isSubmitted?"disabled":""}>
+    ${opt}
+    </label>`).join("")}
+    </div>`;
+    updateProgress();
+    updateButtons();
+
+    if(!isSubmitted){
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            input.addEventListener("change",()=>{ userAnswers[currentQuestion]=input.value; });
+        });
+    } else {
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            if(input.value === item.answer){
+                input.parentElement.classList.add("correct");
+            }
+            if(userAnswers[currentQuestion] === input.value && input.value !== item.answer){
+                input.parentElement.classList.add("wrong");
+            }
+            input.disabled = true;
+        });
+    }
+}
+
+function nextQuestion(){ if(currentQuestion<questions.length-1){currentQuestion++; loadQuestion();} }
+function prevQuestion(){ if(currentQuestion>0){currentQuestion--; loadQuestion();} }
+function updateProgress(){ progressBar.style.width=((currentQuestion+1)/questions.length)*100+"%"; }
+function updateButtons(){ prevBtn.disabled=currentQuestion===0; nextBtn.disabled=currentQuestion===questions.length-1; prevBtn.style.opacity=prevBtn.disabled?0.5:1; nextBtn.style.opacity=nextBtn.disabled?0.5:1; }
+
+function submitQuiz(){
+    isSubmitted = true;
+    clearInterval(timerInterval);
+
+    questions.forEach((item,index)=>{
+        const options = document.querySelectorAll(`input[name="q${index}"]`);
+        options.forEach(opt=>{
+            if(opt.value === item.answer){
+                opt.parentElement.classList.add("correct");
+            }
+            if(opt.checked && opt.value !== item.answer){
+                opt.parentElement.classList.add("wrong");
+            }
+            opt.disabled = true;
+        });
+    });
+
+    resultDiv.style.display = "block";
+    let score = userAnswers.reduce((acc,ans,idx)=> ans===questions[idx].answer?acc+1:acc ,0);
+
+    let minutes = Math.floor(timer / 60);
+    let seconds = timer % 60;
+    let timeTaken = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+
+    resultDiv.textContent = `⭐Congrats for ${score}/${questions.length} | Time Taken: ${timeTaken}`;
+}
+
+function reExam(){
+    isSubmitted = false;
+    userAnswers.fill(null);
+    currentQuestion = 0;
+    timer = 0;           
+    resultDiv.style.display = "none";
+    loadQuestion();
+    startTimer();
+
+    document.querySelectorAll(".correct, .wrong").forEach(el=>{
+        el.classList.remove("correct","wrong");
+    });
+
+    const allInputs = document.querySelectorAll("input[type='radio']");
+    allInputs.forEach(inp=>inp.disabled=false);
+}
+
+function startTimer(){
+    const timerDisplay = document.getElementById("timer");
+    clearInterval(timerInterval);
+    timerInterval = setInterval(()=>{
+        timer++;
+        let minutes = Math.floor(timer / 60);
+        let seconds = timer % 60;
+        timerDisplay.textContent = `Time: ${minutes}:${seconds<10?"0":""}${seconds}`;
+    }, 1000);
+}
+
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
